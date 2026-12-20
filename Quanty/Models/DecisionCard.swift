@@ -97,7 +97,11 @@ enum RiskLevel: String, Codable, CaseIterable, Equatable {
             case "critical", "crit", "c", "severe", "red", "blocker", "p0", "3":
                 self = .critical
             default:
-                self = .unknown
+                if let number {
+                    self = RiskLevel(anyValue: nil, number: number)
+                } else {
+                    self = .unknown
+                }
             }
             return
         }
@@ -229,7 +233,7 @@ struct DecisionCard: Codable, Equatable, Identifiable {
         self.id = rawID ?? Self.fallbackID(title: title, summary: summary)
         self.title = title
         self.summary = summary
-        self.actionKind = container.firstString(["action_type", "actionType", "tool", "operation", "command", "capability", "kind", "type"])
+        self.actionKind = container.firstString(["actionKind", "action_type", "actionType", "tool", "operation", "command", "capability", "kind", "type"])
         self.source = Self.normalizeSource(sourceRaw)
         self.risk = RiskLevel(anyValue: riskText, number: riskNumber)
         self.evidence = container.flexibleEvidence(keys: [
