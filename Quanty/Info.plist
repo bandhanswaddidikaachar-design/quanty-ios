@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Quanty</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>QuantyOIDCClientID</key>
+	<string>in.quantrinity.quanty</string>
+	<key>QuantyAPIBaseURL</key>
+	<string>https://quanty.quantrinity.in</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+	</dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLName</key>
+			<string>in.quantrinity.quanty</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>quanty</string>
+			</array>
+		</dict>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Quanty uses your calendar to show upcoming events and create events when you ask Quanty, or when a paired Quanty connector sends an approved calendar command.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Quanty needs full calendar access to list and create events you request from Quanty or from a paired Quanty connector.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>Quanty uses calendar access to add events you explicitly ask it to create.</string>
+	<key>NSRemindersUsageDescription</key>
+	<string>Quanty uses your reminders to show and create reminders you request from Quanty or from a paired Quanty connector.</string>
+	<key>NSRemindersFullAccessUsageDescription</key>
+	<string>Quanty needs full reminders access to list and create reminders you request from Quanty or from a paired Quanty connector.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Quanty reads your health summary, such as steps and activity, only when you ask for it or when a paired Quanty connector sends an approved health request.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Quanty can write health data you explicitly choose to log, such as water intake or body mass.</string>
+	<key>NSContactsUsageDescription</key>
+	<string>Quanty searches your contacts only when you ask for a contact lookup.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Quanty shares your current location only when you request it or when a paired Quanty connector sends a location request while the app is in use.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Quanty uses the camera to scan pairing QR codes and your Quantrinity account sign-in.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Quanty uses the microphone for voice mode and speech recognition when you tap the microphone.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Quanty uses on-device speech recognition to turn your voice into text in voice mode.</string>
+</dict>
+</plist>

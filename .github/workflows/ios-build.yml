@@ -1,0 +1,156 @@
+name: iOS Build & Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test & package (iOS Simulator)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      SCHEME: Quanty
+      PROJECT: Quanty.xcodeproj
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode, Swift and simulator runtimes
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes
+
+      - name: Install XcodeGen
+        run: |
+          set -euo pipefail
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: |
+          set -euo pipefail
+          xcodegen generate
+          test -d "$PROJECT"
+          ls -la "$PROJECT"
+
+      - name: Build for iOS Simulator (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build | tee build.log
+
+      - name: Select an available iPhone simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          candidates = []
+          for runtime, devices in data.items():
+              if "iOS" not in runtime:
+                  continue
+              for device in devices:
+                  name = device.get("name", "")
+                  if device.get("isAvailable") and name.startswith("iPhone"):
+                      candidates.append((runtime, name, device["udid"]))
+          candidates.sort(reverse=True)
+          if not candidates:
+              sys.exit(1)
+          print(candidates[0][2])
+          ')
+          echo "Selected simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+
+      - name: Run unit tests on iOS Simulator
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath build \
+            -resultBundlePath TestResults.xcresult \
+            | tee test.log
+
+      - name: Build unsigned device .app for IPA packaging
+        id: device_build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build-device \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee device-build.log
+
+      - name: Package unsigned .ipa
+        id: package
+        if: steps.device_build.outcome == 'success'
+        run: |
+          set -euo pipefail
+          APP="build-device/Build/Products/Release-iphoneos/Quanty.app"
+          if [ ! -d "$APP" ]; then
+            echo "Quanty.app not found; skipping IPA packaging"
+            exit 0
+          fi
+          rm -rf Payload Quanty-unsigned.ipa Quanty-unsigned.ipa.sha256
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry Quanty-unsigned.ipa Payload
+          shasum -a 256 Quanty-unsigned.ipa | tee Quanty-unsigned.ipa.sha256
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: |
+            build.log
+            test.log
+            device-build.log
+            TestResults.xcresult
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload unsigned IPA
+        if: steps.device_build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: quanty-ios-unsigned-ipa
+          path: |
+            Quanty-unsigned.ipa
+            Quanty-unsigned.ipa.sha256
+          if-no-files-found: ignore
+          retention-days: 14
