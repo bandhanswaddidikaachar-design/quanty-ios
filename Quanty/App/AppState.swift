@@ -57,6 +57,9 @@ final class AppState: ObservableObject {
     @Published var showSignInSheet: Bool = false
     @Published var showVoiceSheet: Bool = false
 
+    /// Web app URL loaded in the Chat tab (and re-used for sign-in redirects).
+    var chatURL: URL { AppConfig.webAppURL }
+
     let oidc = OIDCClient()
     private let api = QuantyAPI.shared
 
